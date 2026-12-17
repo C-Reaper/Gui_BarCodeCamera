@@ -8,6 +8,8 @@ LDFLAGS = -lm -lX11 -lpng -ljpeg
 SRC_DIR = src
 BUILD_DIR = build
 TARGET = $(BUILD_DIR)/Main
+TEST_TARGET = $(BUILD_DIR)/BarCodeTest
+BARCODE_HEADER = /home/codeleaded/System/Static/Library/BarCode.h
 
 SRCS = $(wildcard $(SRC_DIR)/*.c)
 OBJS = $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRCS))
@@ -20,8 +22,14 @@ alldebug:
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-$(TARGET): $(SRCS)
+$(TARGET): $(SRCS) $(SRC_DIR)/BarCodeCodes.h $(BARCODE_HEADER)
 	$(CC) $(CFLAGS) $(INCLUDES) $(SRCS) -o $(TARGET) $(LDFLAGS)
+
+$(TEST_TARGET): tests/BarCodeTest.c src/BarCodeCodes.h $(BARCODE_HEADER)
+	$(CC) $(CFLAGS) $(INCLUDES) tests/BarCodeTest.c -o $(TEST_TARGET) -lpng -ljpeg -lm
+
+test: $(BUILD_DIR) $(TEST_TARGET)
+	./$(TEST_TARGET)
 
 debug:
 	gdb ./$(TARGET)
@@ -35,5 +43,7 @@ clean:
 do: clean all exe
 
 dg: clean alldebug debug
+
+.PHONY: test
 
 # === Makefile.linux ===
